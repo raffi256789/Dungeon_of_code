@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dungeon of Code: Petualangan Ksatria Syntax</title>
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+body {
+    background-color: #121212;
+    color: #e0e0e0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 15px;
+}
+.game-container {
+    background-color: #1e1e2e;
+    border: 2px solid #45475a;
+    border-radius: 12px;
+    max-width: 650px;
+    width: 100%;
+    padding: 25px;
+}
+header {
+    text-align: center;
+    border-bottom: 1px solid #45475a;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+header h1 {
+    color: #a6e3a1;
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+}
+.status-bar {
+    display: flex;
+    justify-content: space-between;
+    background-color: #11111b;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+.emoji-display {
+    font-size: 3.5rem;
+    text-align: center;
+    margin: 15px 0;
+}
+.story-text {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    background-color: #181825;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #cba6f7;
+    white-space: pre-line;
+}
+.code-snippet {
+    background-color: #11111b;
+    color: #89b4fa;
+    font-family: monospace;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 18px;
+    border: 1px solid #313244;
+    font-size: 0.95rem;
+    white-space: pre-wrap;
+    display: none;
+}
+.feedback-box {
+    display: none;
+    margin-bottom: 18px;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+.feedback-correct {
+    background-color: #1b3b2b;
+    border: 1px solid #a6e3a1;
+    color: #a6e3a1;
+}
+.feedback-wrong {
+    background-color: #3b1b26;
+    border: 1px solid #f38ba8;
+    color: #f38ba8;
+}
+.choices-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+button {
+    background-color: #313244;
+    color: #ffffff;
+    border: 1px solid #585b70;
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 0.98rem;
+    cursor: pointer;
+    text-align: left;
+    font-weight: bold;
+}
+button:hover {
+    background-color: #45475a;
+}
+.btn-next {
+    background-color: #f9e2af;
+    color: #11111b;
+    text-align: center;
+}
+.btn-restart {
+    background-color: #89b4fa;
+    color: #11111b;
+    text-align: center;
+    margin-top: 10px;
+}
+</style>
+</head>
+<body>
+
+<div class="game-container">
+    <header>
+        <h1>Dungeon of Code: Ksatria Syntax</h1>
+        <div class="status-bar">
+            <span>Nyawa: <span id="lives-display">3</span></span>
+            <span>Skor: <span id="score-display">0</span></span>
+        </div>
+    </header>
+
+    <main>
+        <div class="emoji-display" id="scene-emoji">🏰</div>
+        <div class="story-text" id="story-text">Memuat petualangan...</div>
+        <div class="code-snippet" id="code-snippet"></div>
+        <div class="feedback-box" id="feedback-box"></div>
+        <div class="choices-container" id="choices-container"></div>
+    </main>
+</div>
+
+<script>
+var lives = 3;
+var score = 0;
+
+var scenes = {
+    start: {
+        emoji: "🧙‍♂️🚪",
+        text: "Kamu adalah Arya, murid RPL yang tersedot masuk ke dalam dunia komputer! Untuk pulang, kamu harus menaklukkan Kastil Bug. Di depan gerbang pertama, kamu menemukan dua jalur.",
+        choices: [
+            { text: "1. Masuk lewat Gerbang Logika Dasar (Jalur Aman)", next: "quiz1_variable", scoreChange: 10, lifeChange: 0 },
+            { text: "2. Terobos Jembatan Infinite Loop tanpa persiapan", next: "trap_loop", scoreChange: -5, lifeChange: -1 }
+        ]
+    },
+    trap_loop: {
+        emoji: "😵‍💫🌀",
+        text: "Aduh! Kamu terjebak berputar-putar di dalam perulangan tanpa batas (while true)! Nyawamu berkurang 1 sebelum berhasil melompat keluar menuju gerbang utama.",
+        choices: [
+            { text: "Lanjut ke Ruang Variabel", next: "quiz1_variable", scoreChange: 5, lifeChange: 0 }
+        ]
+    },
+    quiz1_variable: {
+        emoji: "📦🧩",
+        text: "[TANTANGAN 1 - TIPE DATA] Penjaga batu memblokir jalan. Ia memintamu menebak hasil keluaran kode JavaScript berikut agar pintu terbuka:",
+        code: "let emas = '50';\nlet bonus = 25;\nconsole.log(emas + bonus);",
+        isQuiz: true,
+        choices: [
+            {
+                text: "A. 75",
+                next: "scene3_bridge",
+                scoreChange: 0,
+                lifeChange: -1,
+                isCorrect: false,
+                explanation: "Kurang tepat! Karena '50' diapit tanda kutip, tipe datanya adalah String. Tanda + menggabungkan teks, bukan menjumlahkan angka."
+            },
+            {
+                text: "B. 5025",
+                next: "scene3_bridge",
+                scoreChange: 20,
+                lifeChange: 0,
+                isCorrect: true,
+                explanation: "Benar! Penggabungan (concatenation) antara String '50' dan Number 25 menghasilkan teks '5025'."
+            },
+            {
+                text: "C. Error / NaN",
+                next: "scene3_bridge",
+                scoreChange: 0,
+                lifeChange: -1,
+                isCorrect: false,
+                explanation: "Salah! JavaScript otomatis mengubah angka 25 menjadi teks saat digabung dengan string."
+            }
+        ]
+    },
+    scene3_bridge: {
+        emoji: "🌉👾",
+        text: "Pintu terbuka! Kamu tiba di Jembatan Array yang dijaga oleh Slime Hijau. Di sebelah kiri ada peti harta karun terkunci, di depan ada tangga naik.",
+        choices: [
+            { text: "1. Buka peti harta karun (Tantangan Array)", next: "quiz2_array", scoreChange: 5, lifeChange: 0 },
+            { text: "2. Langsung lari menaiki tangga menuju lantai atas", next: "quiz3_condition", scoreChange: 0, lifeChange: 0 }
+        ]
+    },
+    quiz2_array: {
+        emoji: "💎📜",
+        text: "[TANTANGAN 2 - ARRAY] Untuk membuka peti harta karun, tentukan hasil pemanggilan elemen ke-3 (indeks 2) dari array berikut:",
+        code: "const senjata = ['Pedang', 'Busur', 'Tongkat', 'Perisai'];\n// Ambil indeks ke-2 dari array senjata",
+        isQuiz: true,
+        choices: [
+            {
+                text: "A. Busur",
+                next: "quiz3_condition",
+                scoreChange: 0,
+                lifeChange: -1,
+                isCorrect: false,
+                explanation: "Salah! Indeks array di pemrograman selalu dimulai dari angka 0, bukan 1."
+            },
+            {
+                text: "B. Tongkat",
+                next: "quiz3_condition",
+                scoreChange: 25,
+                lifeChange: 0,
+                isCorrect: true,
+                explanation: "Mantap! Indeks 0 = Pedang, indeks 1 = Busur, dan indeks 2 = Tongkat."
+            },
+            {
+                text: "C. Perisai",
+                next: "quiz3_condition",
+                scoreChange: 0,
+                lifeChange: -1,
+                isCorrect: false,
+                explanation: "Salah! Perisai berada di indeks ke-3."
+            }
+        ]
+    },
+    quiz3_condition: {
+        emoji: "🐉🔥",
+        text: "[TANTANGAN 3 - PERCABANGAN IF-ELSE] Kamu berhadapan dengan Naga Syntax! Serang naga dengan menentukan output dari logika percabangan berikut:",
+        code: "let hpNaga = 40;\nlet serangan = 50;\nif (serangan > hpNaga) {\n    console.log('Naga Kalah');\n} else {\n    console.log('Naga Bertahan');\n}",
+        isQuiz: true,
+        choices: [
+            {
+                text: "A. Naga Kalah",
+                next: "quiz4_boss",
+                scoreChange: 20,
+                lifeChange: 0,
+                isCorrect: true,
+                explanation: "Tepat! Karena 50 lebih besar dari 40 (true), maka blok kode di dalam if yang dijalankan."
+            },
+            {
+                text: "B. Naga Bertahan",
+                next: "quiz4_boss",
+                scoreChange: 0,
+                lifeChange: -1,
+                isCorrect: false,
+                explanation: "Salah! Kondisi serangan > hpNaga bernilai benar (50 > 40), jadi blok else tidak dijalankan."
+            },
+            {
+                text: "C. Tidak muncul apa-apa",
+                next: "quiz4_boss",
+                scoreChange: 0,
+                lifeChange: -1,
+                isCorrect: false,
+                explanation: "Salah! Salah satu dari blok if atau else pasti akan dieksekusi."
+            }
+        ]
+    },
+    quiz4_boss: {
+        emoji: "👹⚡",
+        text: "[BOSS TERAKHIR - PERULANGAN FOR] Raja Bug menghadang portal pulang! Selesaikan mantra perulangan ini untuk mengalahkannya. Berapa kali kata 'Serang!' akan muncul?",
+        code: "for (let i = 1; i <= 4; i++) {\n    console.log('Serang!');\n}",
+        isQuiz: true,
+        choices: [
+            {
+                text: "A. 3 kali",
+                next: "good_ending",
+                scoreChange: 0,
+                lifeChange: -1,
+                isCorrect: false,
+                explanation: "Kurang tepat! Karena menggunakan tanda <= (kurang dari sama dengan), angka 4 ikut dihitung (1, 2, 3, 4)."
+            },
+            {
+                text: "B. 4 kali",
+                next: "good_ending",
+                scoreChange: 30,
+                lifeChange: 0,
+                isCorrect: true,
+                explanation: "Sempurna! Perulangan berjalan saat i bernilai 1, 2, 3, dan 4. Total 4 kali serangan telak!"
+            },
+            {
+                text: "C. 5 kali",
+                next: "good_ending",
+                scoreChange: 0,
+                lifeChange: -1,
+                isCorrect: false,
+                explanation: "Salah! Nilai awal i adalah 1, bukan 0, sehingga perulangan berhenti setelah i = 4."
+            }
+        ]
+    }
+};
+
+function updateStatus() {
+document.getElementById("lives-display").innerText = Math.max(0, lives);
+document.getElementById("score-display").innerText = score;
+}
+function renderScene(sceneKey) {
+if (lives <= 0) {
+showEnding(false, "Nyawamu habis terkena serangan Bug! Kamu terjebak di dalam sistem komputer.");
+return;
+}
+if (sceneKey === "good_ending") {
+showEnding(true, "Selamat! Raja Bug berhasil dikalahkan dan portal pulang ke dunia nyata terbuka lebar!");
+return;
+}
+var scene = scenes[sceneKey];
+document.getElementById("scene-emoji").innerText = scene.emoji;
+document.getElementById("story-text").innerText = scene.text;
+var codeBox = document.getElementById("code-snippet");
+if (scene.code) {
+codeBox.style.display = "block";
+codeBox.innerText = scene.code;
+} else {
+codeBox.style.display = "none";
+}
+var feedbackBox = document.getElementById("feedback-box");
+feedbackBox.style.display = "none";
+var choicesContainer = document.getElementById("choices-container");
+choicesContainer.innerHTML = "";
+for (var i = 0; i < scene.choices.length; i++) {
+(function(choice) {
+var btn = document.createElement("button");
+btn.innerText = choice.text;
+btn.onclick = function() {
+handleChoice(scene, choice);
+};
+choicesContainer.appendChild(btn);
+})(scene.choices[i]);
+}
+}
+function handleChoice(scene, choice) {
+score += choice.scoreChange;
+lives += choice.lifeChange;
+updateStatus();
+if (scene.isQuiz) {
+var feedbackBox = document.getElementById("feedback-box");
+feedbackBox.style.display = "block";
+feedbackBox.className = "feedback-box " + (choice.isCorrect ? "feedback-correct" : "feedback-wrong");
+feedbackBox.innerText = (choice.isCorrect ? "BENAR! " : "SALAH! ") + choice.explanation;
+var choicesContainer = document.getElementById("choices-container");
+choicesContainer.innerHTML = "";
+var nextBtn = document.createElement("button");
+nextBtn.className = "btn-next";
+nextBtn.innerText = "Lanjutkan Petualangan ->";
+nextBtn.onclick = function() {
+renderScene(choice.next);
+};
+choicesContainer.appendChild(nextBtn);
+} else {
+renderScene(choice.next);
+}
+}
+function showEnding(isGood, message) {
+document.getElementById("scene-emoji").innerText = isGood ? "🏆👑🎉" : "💀👾💥";
+document.getElementById("code-snippet").style.display = "none";
+document.getElementById("feedback-box").style.display = "none";
+var storyText = document.getElementById("story-text");
+storyText.innerText =
+(isGood ? "=== PETUALANGAN SELESAI (GOOD ENDING) ===" : "=== GAME OVER (BAD ENDING) ===") + "\n\n" +
+message + "\n\n" +
+"Skor Akhir Kamu: " + score + "\n\n" +
+"3 Materi Coding yang Sudah Kamu Kuasai:\n" +
+"1. Perbedaan tipe data String dan Number saat digabungkan (+).\n" +
+"2. Indeks Array selalu dimulai dari urutan ke-0.\n" +
+"3. Logika percabangan (if-else) dan perulangan (for loop).";
+var choicesContainer = document.getElementById("choices-container");
+choicesContainer.innerHTML = "";
+var restartBtn = document.createElement("button");
+restartBtn.className = "btn-restart";
+restartBtn.innerText = "Main Lagi dari Awal";
+restartBtn.onclick = restartGame;
+choicesContainer.appendChild(restartBtn);
+}
+function restartGame() {
+lives = 3;
+score = 0;
+updateStatus();
+renderScene("start");
+}
+updateStatus();
+renderScene("start");
+</script>
+</body>
+</html>
